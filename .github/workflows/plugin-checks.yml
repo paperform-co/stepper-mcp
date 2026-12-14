@@ -1,0 +1,28 @@
+name: plugin-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-checks:
+    name: plugin-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check manifests, MCP config, skills and version bump
+        run: node scripts/plugin-checks.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+      - name: claude plugin validate
+        run: npx --yes @anthropic-ai/claude-code@2.1.347 plugin validate --strict .
